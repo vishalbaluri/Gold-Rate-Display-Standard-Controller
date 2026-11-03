@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Gold Display</string>
+    <string name="automatic_date_time">Automatic Date/Time</string>
+    <string name="no_date_time">No Date/Time</string>
+    <string name="manual_date_time">Manual Date/Time</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
 </resources>

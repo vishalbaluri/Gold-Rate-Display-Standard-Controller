@@ -26,7 +26,6 @@
             android:orientation="horizontal"
             android:padding="0dp">
 
-
             <EditText
                 android:id="@+id/editText36"
                 android:layout_width="match_parent"
@@ -107,9 +106,29 @@
                 android:textSize="10sp"
                 tools:ignore="TouchTargetSizeCheck" />
 
-
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="0dp"
+            android:orientation="horizontal"
+            android:padding="0dp">
+
+            <Button
+                android:id="@+id/buttonDateTimeOptions"
+                android:layout_width="70dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginTop="0dp"
+                android:background="#BDBDBD"
+                android:gravity="center"
+                android:text="Date/Time"
+                android:textSize="10sp"
+                tools:ignore="TouchTargetSizeCheck,TextContrastCheck,TextSizeCheck" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/textViewStatus"
@@ -124,80 +143,122 @@
             android:textStyle="bold"
             tools:ignore="HardcodedText,TextContrastCheck" />
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="0dp"
+        android:orientation="vertical"
+        android:padding="8dp">
+
         <LinearLayout
+            android:id="@+id/rowDateTime"
             android:layout_width="match_parent"
-            android:layout_height="27dp"
-            android:layout_marginTop="0dp"
-            android:layout_marginBottom="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="20dp"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="0dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="10dp"
-                android:layout_marginBottom="3dp"
-                android:gravity="center"
-                android:text="DATE"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck" />
-
-            <EditText
-                android:id="@+id/editText1"
-                android:layout_width="wrap_content"
-                android:layout_height="27dp"
-                android:layout_marginStart="0dp"
-                android:layout_marginEnd="0dp"
-                android:layout_marginBottom="6dp"
+            <LinearLayout
+                android:id="@+id/rowDateGroup"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="#FFFFFF"
-                android:cursorVisible="true"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:gravity="center"
-                android:hint="DD.MM.YY"
-                android:inputType="number"
-                android:maxLength="8"
-                android:minHeight="48dp"
-                tools:ignore="Autofill,HardcodedText,VisualLintTextFieldSize,DuplicateSpeakableTextCheck,TouchTargetSizeCheck,TextContrastCheck" />
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:ignore="TextSizeCheck">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="20dp"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="25dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="10dp"
-                android:layout_marginBottom="3dp"
-                android:gravity="center"
-                android:text="TIME"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck" />
+                <EditText
+                    android:id="@+id/editText21"
+                    android:layout_width="70dp"
+                    android:layout_height="27dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginBottom="0dp"
+                    android:background="@drawable/rounded_box"
+                    android:gravity="center"
+                    android:hint="DATE"
+                    android:inputType="none"
+                    android:focusable="false"
+                    android:focusableInTouchMode="false"
+                    android:cursorVisible="false"
+                    android:longClickable="false"
+                    android:textColor="#000000"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck" />
 
-            <EditText
-                android:id="@+id/editText2"
-                android:layout_width="wrap_content"
-                android:layout_height="27dp"
-                android:layout_marginStart="0dp"
-                android:layout_marginEnd="0dp"
-                android:layout_marginBottom="6dp"
+                <EditText
+                    android:id="@+id/editText1"
+                    android:layout_width="0dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginBottom="0dp"
+                    android:layout_weight="1"
+                    android:background="#FFFFFF"
+                    android:cursorVisible="true"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:hint=" "
+                    android:inputType="numberDecimal"
+                    android:minHeight="48dp"
+                    android:textColor="#000000"
+                    tools:ignore="Autofill,HardcodedText,VisualLintTextFieldSize,DuplicateSpeakableTextCheck,SpeakableTextPresentCheck,TouchTargetSizeCheck,TouchTargetSizeCheck,TextContrastCheck" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowTimeGroup"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="#FFFFFF"
-                android:cursorVisible="true"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:gravity="center"
-                android:hint="HH:MM:SS"
-                android:inputType="number"
-                android:maxLength="8"
-                android:minHeight="48dp"
-                tools:ignore="Autofill,HardcodedText,VisualLintTextFieldSize,DuplicateSpeakableTextCheck,TouchTargetSizeCheck,TextContrastCheck" />
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:ignore="TextSizeCheck">
+
+                <EditText
+                    android:id="@+id/editText22"
+                    android:layout_width="70dp"
+                    android:layout_height="27dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginBottom="0dp"
+                    android:background="@drawable/rounded_box"
+                    android:gravity="center"
+                    android:hint="TIME"
+                    android:inputType="none"
+                    android:focusable="false"
+                    android:focusableInTouchMode="false"
+                    android:cursorVisible="false"
+                    android:longClickable="false"
+                    android:textColor="#000000"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck" />
+
+                <EditText
+                    android:id="@+id/editText2"
+                    android:layout_width="0dp"
+                    android:layout_height="27dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginBottom="0dp"
+                    android:layout_weight="1"
+                    android:background="#FFFFFF"
+                    android:cursorVisible="true"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:hint=" "
+                    android:inputType="numberDecimal"
+                    android:minHeight="48dp"
+                    android:textColor="#000000"
+                    tools:ignore="Autofill,HardcodedText,VisualLintTextFieldSize,DuplicateSpeakableTextCheck,SpeakableTextPresentCheck,TextContrastCheck,TouchTargetSizeCheck" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
@@ -219,11 +280,15 @@
                 android:padding="0dp">
 
 
-                <TextView
+                <EditText
+                    android:id="@+id/editText39"
                     android:layout_width="134dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="40dp"
                     android:layout_marginStart="230dp"
+                    android:ellipsize="end"
                     android:gravity="center"
+                    android:maxLines="1"
+                    android:padding="0dp"
                     android:text="RATE PER GRAM"
                     android:textColor="#FFFFFF"
                     android:textSize="15sp"
@@ -232,8 +297,6 @@
             </LinearLayout>
 
             <!-- Label 2-->
-
-
             <LinearLayout
                 android:id="@+id/row1"
                 android:layout_width="match_parent"
@@ -243,9 +306,8 @@
                 android:visibility="gone"
                 tools:ignore="TextSizeCheck">
 
-
                 <EditText
-                    android:id="@+id/editText21"
+                    android:id="@+id/editText23"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -259,7 +321,6 @@
                     android:textColor="#000000"
                     android:textSize="15sp"
                     android:textStyle="bold"
-
                     tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck" />
 
                 <EditText
@@ -282,7 +343,6 @@
                     android:textColor="#000000"
                     tools:ignore="Autofill,HardcodedText,VisualLintTextFieldSize,DuplicateSpeakableTextCheck,SpeakableTextPresentCheck,TouchTargetSizeCheck,TouchTargetSizeCheck,TextContrastCheck" />
 
-
             </LinearLayout>
 
             <LinearLayout
@@ -295,9 +355,8 @@
                 tools:ignore="TextSizeCheck">
                 <!-- Label 3-->
 
-
                 <EditText
-                    android:id="@+id/editText22"
+                    android:id="@+id/editText24"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -312,7 +371,6 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck" />
-
 
                 <EditText
                     android:id="@+id/editText4"
@@ -345,9 +403,8 @@
                 android:visibility="gone"
                 tools:ignore="TextSizeCheck">
 
-
                 <EditText
-                    android:id="@+id/editText23"
+                    android:id="@+id/editText25"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -395,7 +452,7 @@
                 tools:ignore="TextSizeCheck">
 
                 <EditText
-                    android:id="@+id/editText24"
+                    android:id="@+id/editText26"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -410,7 +467,6 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck" />
-
 
                 <EditText
                     android:id="@+id/editText6"
@@ -443,9 +499,8 @@
                 android:visibility="gone"
                 tools:ignore="TextSizeCheck">
 
-
                 <EditText
-                    android:id="@+id/editText25"
+                    android:id="@+id/editText27"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -460,7 +515,6 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck" />
-
 
                 <EditText
                     android:id="@+id/editText7"
@@ -483,7 +537,6 @@
 
             </LinearLayout>
             <!-- Label -->
-
             <LinearLayout
                 android:id="@+id/row6"
                 android:layout_width="match_parent"
@@ -493,9 +546,8 @@
                 android:visibility="gone"
                 tools:ignore="TextSizeCheck">
 
-
                 <EditText
-                    android:id="@+id/editText26"
+                    android:id="@+id/editText28"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -510,7 +562,6 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck" />
-
 
                 <EditText
                     android:id="@+id/editText8"
@@ -531,7 +582,6 @@
                     android:textColor="#000000"
                     tools:ignore="Autofill,HardcodedText,VisualLintTextFieldSize,DuplicateSpeakableTextCheck,TextContrastCheck,SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
-
             </LinearLayout>
             <!-- Label -->
 
@@ -544,9 +594,8 @@
                 android:visibility="gone"
                 tools:ignore="TextSizeCheck">
 
-
                 <EditText
-                    android:id="@+id/editText27"
+                    android:id="@+id/editText29"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -561,7 +610,6 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText,TextContrastCheck,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck" />
-
 
                 <EditText
                     android:id="@+id/editText9"
@@ -594,9 +642,8 @@
                 android:visibility="gone"
                 tools:ignore="TextSizeCheck">
 
-
                 <EditText
-                    android:id="@+id/editText28"
+                    android:id="@+id/editText30"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -611,7 +658,6 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText,TextSizeCheck,TouchTargetSizeCheck,SpeakableTextPresentCheck,SpeakableTextPresentCheck" />
-
 
                 <EditText
                     android:id="@+id/editText10"
@@ -632,10 +678,8 @@
                     android:textColor="#000000"
                     tools:ignore="Autofill,HardcodedText,VisualLintTextFieldSize,DuplicateSpeakableTextCheck,TextContrastCheck,SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
-
             </LinearLayout>
             <!-- Label -->
-
             <LinearLayout
                 android:id="@+id/row9"
                 android:layout_width="match_parent"
@@ -645,9 +689,8 @@
                 android:visibility="gone"
                 tools:ignore="TextSizeCheck">
 
-
                 <EditText
-                    android:id="@+id/editText29"
+                    android:id="@+id/editText31"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -684,7 +727,6 @@
 
             </LinearLayout>
             <!-- Label -->
-
             <LinearLayout
                 android:id="@+id/row10"
                 android:layout_width="match_parent"
@@ -695,7 +737,7 @@
                 tools:ignore="TextSizeCheck">
 
                 <EditText
-                    android:id="@+id/editText30"
+                    android:id="@+id/editText32"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -742,7 +784,7 @@
                 tools:ignore="TextSizeCheck">
 
                 <EditText
-                    android:id="@+id/editText31"
+                    android:id="@+id/editText33"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -789,7 +831,7 @@
                 tools:ignore="TextSizeCheck">
 
                 <EditText
-                    android:id="@+id/editText32"
+                    android:id="@+id/editText34"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -826,7 +868,6 @@
 
             </LinearLayout>
 
-
             <LinearLayout
                 android:id="@+id/row13"
                 android:layout_width="match_parent"
@@ -837,7 +878,7 @@
                 tools:ignore="TextSizeCheck">
 
                 <EditText
-                    android:id="@+id/editText33"
+                    android:id="@+id/editText35"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -874,7 +915,6 @@
 
             </LinearLayout>
 
-
             <LinearLayout
                 android:id="@+id/row14"
                 android:layout_width="match_parent"
@@ -885,7 +925,7 @@
                 tools:ignore="TextSizeCheck">
 
                 <EditText
-                    android:id="@+id/editText34"
+                    android:id="@+id/editText36"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -931,7 +971,7 @@
                 tools:ignore="TextSizeCheck">
 
                 <EditText
-                    android:id="@+id/editText35"
+                    android:id="@+id/editText37"
                     android:layout_width="211dp"
                     android:layout_height="27dp"
                     android:layout_gravity="center_vertical"
@@ -967,7 +1007,6 @@
                     tools:ignore="Autofill,HardcodedText,VisualLintTextFieldSize,TouchTargetSizeCheck,SpeakableTextPresentCheck,TextContrastCheck" />
 
             </LinearLayout>
-
 
         </LinearLayout>
 
@@ -1051,7 +1090,6 @@
                 android:textStyle="bold"
                 tools:ignore="ButtonStyle,HardcodedText,VisualLintButtonSize,TextContrastCheck,TouchTargetSizeCheck" />
 
-
         </LinearLayout>
 
         <LinearLayout
@@ -1103,7 +1141,6 @@
 
         </LinearLayout>
 
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1123,6 +1160,6 @@
                 android:src="@drawable/skylarkaddress"
                 tools:ignore="HardcodedText,ImageContrastCheck" />
         </LinearLayout>
-
+    </LinearLayout>
     </LinearLayout>
 </ScrollView>

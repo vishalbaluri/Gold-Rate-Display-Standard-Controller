@@ -14,6 +14,7 @@ import android.net.Network;
 import android.net.RouteInfo;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 
 import android.text.Editable;
@@ -21,12 +22,16 @@ import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -51,6 +56,20 @@ import okhttp3.Response;
 import pl.droidsonroids.gif.GifImageView;
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final String KEY_DATE_TIME_MODE = "date_time_mode";
+    private static final String MODE_AUTO = "AUTO";
+    private static final String MODE_MANUAL = "MANUAL";
+    private static final String MODE_NONE = "NONE";
+
+    private Handler dateTimeHandler;
+    private Runnable autoDateTimeRunnable;
+    private TextWatcher dateTextWatcher;
+    private TextWatcher timeTextWatcher;
+
+    private static final String DATE_TIME_PREFS = "DATE_TIME_OPTIONS";
+    private static final String KEY_INCLUDE_DATE = "include_date";
+    private static final String KEY_INCLUDE_TIME = "include_time";
 
     private final String esp32Ip = "192.168.4.1";
     private final String prefsKey = "ESP32_DATA";
@@ -98,6 +117,7 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(() -> textViewStatus.setText(status ? "Status: Connected to Device" : "Status: Device not connected"));
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Thread.setDefaultUncaughtExceptionHandler((t, e) ->
@@ -113,6 +133,8 @@ public class MainActivity extends AppCompatActivity {
         Button buttonTest = findViewById(R.id.buttonTest);
         Button buttonWifi = findViewById(R.id.buttonWifi);
         Button buttonSettings = findViewById(R.id.buttonSettings);
+        Button buttonDateTimeOptions = findViewById(R.id.buttonDateTimeOptions);
+
         textViewStatus = findViewById(R.id.textViewStatus);
         gifImageView = findViewById(R.id.gifImageView);
 
@@ -129,11 +151,13 @@ public class MainActivity extends AppCompatActivity {
         setupEditTexts();
         setupExtraRows();
         setupRowVisibility();
+        applyDateTimeVisibility();
 
         loadSavedData();
         setupSaveButtonWatcher();
 
         buttonWifi.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS)));
+        buttonDateTimeOptions.setOnClickListener(v -> showDateTimeOptionsDialog());
         buttonSettings.setOnClickListener(v -> showSettingsDialog());
         buttonTest.setOnClickListener(v -> sendTestPattern());
         buttonSend.setOnClickListener(v -> sendData());
@@ -142,34 +166,17 @@ public class MainActivity extends AppCompatActivity {
 
     // === Date/Time auto-fill + numeric input validation ===
     private void setupEditTexts() {
-        EditText dateEdit = editTexts.get(0);
-        EditText timeEdit = editTexts.get(1);
 
-        dateEdit.setInputType(InputType.TYPE_NULL);
-        timeEdit.setInputType(InputType.TYPE_NULL);
-        dateEdit.setFocusable(false);
-        timeEdit.setFocusable(false);
+        InputFilter[] dateTimeFilter = {new InputFilter.LengthFilter(8)};   // DD.MM.YY / HH:MM:SS
+        editTexts.get(0).setFilters(dateTimeFilter);
+        editTexts.get(1).setFilters(dateTimeFilter);
 
-        Handler handler = new Handler();
-        Runnable updateRunnable = new Runnable() {
-            @Override
-            public void run() {
-                Calendar calendar = Calendar.getInstance();
+        createDateTextWatcher();
+        createTimeTextWatcher();
 
-                int day = calendar.get(Calendar.DAY_OF_MONTH);
-                int month = calendar.get(Calendar.MONTH) + 1;
-                int year = calendar.get(Calendar.YEAR) % 100;
-                dateEdit.setText(String.format(Locale.getDefault(), "%02d.%02d.%02d", day, month, year));
-
-                int hour = calendar.get(Calendar.HOUR_OF_DAY);
-                int minute = calendar.get(Calendar.MINUTE);
-                int second = calendar.get(Calendar.SECOND);
-                timeEdit.setText(String.format(Locale.getDefault(), "%02d:%02d:%02d", hour, minute, second));
-
-                handler.postDelayed(this, 1000);
-            }
-        };
-        handler.post(updateRunnable);
+        String savedMode = getSharedPreferences(DATE_TIME_PREFS, MODE_PRIVATE)
+                .getString(KEY_DATE_TIME_MODE, MODE_AUTO);
+        applyDateTimeMode(savedMode);
 
         // Numeric fields start at index 2
         for (int i = 2; i < editTexts.size(); i++) {
@@ -277,6 +284,255 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void applyDateTimeMode(String mode) {
+        EditText dateEdit = editTexts.get(0);
+        EditText timeEdit = editTexts.get(1);
+
+        stopAutoDateTimeUpdater();
+        dateEdit.removeTextChangedListener(dateTextWatcher);
+        timeEdit.removeTextChangedListener(timeTextWatcher);
+
+        if (MODE_AUTO.equals(mode)) {
+            dateEdit.setInputType(InputType.TYPE_NULL);
+            timeEdit.setInputType(InputType.TYPE_NULL);
+            dateEdit.setFocusable(false);
+            timeEdit.setFocusable(false);
+            startAutoDateTimeUpdater();
+        } else if (MODE_NONE.equals(mode)) {
+            // Fields are hidden by applyDateTimeVisibility(); just make sure nothing is running or editable
+            dateEdit.setFocusable(false);
+            timeEdit.setFocusable(false);
+        } else {
+            dateEdit.setInputType(InputType.TYPE_CLASS_NUMBER);
+            timeEdit.setInputType(InputType.TYPE_CLASS_NUMBER);
+            dateEdit.setFocusable(true);
+            dateEdit.setFocusableInTouchMode(true);
+            timeEdit.setFocusable(true);
+            timeEdit.setFocusableInTouchMode(true);
+            dateEdit.addTextChangedListener(dateTextWatcher);
+            timeEdit.addTextChangedListener(timeTextWatcher);
+        }
+    }
+    private void startAutoDateTimeUpdater() {
+        stopAutoDateTimeUpdater();
+        if (dateTimeHandler == null) dateTimeHandler = new Handler(Looper.getMainLooper());
+
+        autoDateTimeRunnable = new Runnable() {
+            @Override
+            public void run() {
+                Calendar calendar = Calendar.getInstance();
+
+                int day = calendar.get(Calendar.DAY_OF_MONTH);
+                int month = calendar.get(Calendar.MONTH) + 1;
+                int year = calendar.get(Calendar.YEAR) % 100;
+                editTexts.get(0).setText(String.format(Locale.getDefault(), "%02d.%02d.%02d", day, month, year));
+
+                int hour = calendar.get(Calendar.HOUR_OF_DAY);
+                int minute = calendar.get(Calendar.MINUTE);
+                int second = calendar.get(Calendar.SECOND);
+                editTexts.get(1).setText(String.format(Locale.getDefault(), "%02d:%02d:%02d", hour, minute, second));
+
+                dateTimeHandler.postDelayed(this, 1000);
+            }
+        };
+        dateTimeHandler.post(autoDateTimeRunnable);
+    }
+
+    private void stopAutoDateTimeUpdater() {
+        if (dateTimeHandler != null && autoDateTimeRunnable != null) {
+            dateTimeHandler.removeCallbacks(autoDateTimeRunnable);
+        }
+    }
+
+    // Manual entry formatting: DD.MM.YY
+    private void createDateTextWatcher() {
+        EditText dateEdit = editTexts.get(0);
+        dateTextWatcher = new TextWatcher() {
+            private boolean isFormatting = false;
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (isFormatting || s == null) return;
+
+                String clean = s.toString().replace(".", "");
+                if (clean.length() > 6) return;
+
+                isFormatting = true;
+
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < clean.length(); i++) {
+                    builder.append(clean.charAt(i));
+                    if ((i == 1 || i == 3) && i != clean.length() - 1) builder.append('.');
+                }
+
+                dateEdit.setText(builder.toString());
+                dateEdit.setSelection(builder.length());
+
+                if (clean.length() >= 4) {
+                    try {
+                        int day = Integer.parseInt(clean.substring(0, 2));
+                        int month = Integer.parseInt(clean.substring(2, 4));
+                        if (day < 1 || day > 31 || month < 1 || month > 12) {
+                            Toast.makeText(MainActivity.this, "Please enter a valid Date", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (NumberFormatException ignored) {}
+                }
+                isFormatting = false;
+            }
+
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+        };
+    }
+
+    // Manual entry formatting: HH:MM:SS
+    private void createTimeTextWatcher() {
+        EditText timeEdit = editTexts.get(1);
+        timeTextWatcher = new TextWatcher() {
+            private boolean isFormatting = false;
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (isFormatting || s == null) return;
+
+                String clean = s.toString().replace(":", "");
+                if (clean.length() > 6) return;
+
+                isFormatting = true;
+
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < clean.length(); i++) {
+                    builder.append(clean.charAt(i));
+                    if ((i == 1 || i == 3) && i != clean.length() - 1) builder.append(':');
+                }
+
+                timeEdit.setText(builder.toString());
+                timeEdit.setSelection(builder.length());
+
+                try {
+                    if (clean.length() >= 4) {
+                        int hour = Integer.parseInt(clean.substring(0, 2));
+                        int minute = Integer.parseInt(clean.substring(2, 4));
+                        if (hour > 23 || minute > 59) {
+                            Toast.makeText(MainActivity.this, "Please enter a valid Time", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                    if (clean.length() == 6) {
+                        int second = Integer.parseInt(clean.substring(4, 6));
+                        if (second > 59) {
+                            Toast.makeText(MainActivity.this, "Please enter a valid Time", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                } catch (NumberFormatException ignored) {}
+                isFormatting = false;
+            }
+
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+        };
+    }
+
+    // === Show/hide the DATE and TIME fields independently, based on saved checkboxes ===
+    private void applyDateTimeVisibility() {
+        SharedPreferences dtPrefs = getSharedPreferences(DATE_TIME_PREFS, MODE_PRIVATE);
+        boolean includeDate = dtPrefs.getBoolean(KEY_INCLUDE_DATE, true);
+        boolean includeTime = dtPrefs.getBoolean(KEY_INCLUDE_TIME, true);
+
+        View rowDateGroup = findViewById(R.id.rowDateGroup);
+        View rowTimeGroup = findViewById(R.id.rowTimeGroup);
+
+        rowDateGroup.setVisibility(includeDate ? View.VISIBLE : View.GONE);
+        rowTimeGroup.setVisibility(includeTime ? View.VISIBLE : View.GONE);
+    }
+
+
+
+    // === Date/Time inclusion options dialog ===
+    private void showDateTimeOptionsDialog() {
+        SharedPreferences prefs = getSharedPreferences(DATE_TIME_PREFS, MODE_PRIVATE);
+        String savedMode = prefs.getString(KEY_DATE_TIME_MODE, MODE_AUTO);
+        boolean includeDate = prefs.getBoolean(KEY_INCLUDE_DATE, true);
+        boolean includeTime = prefs.getBoolean(KEY_INCLUDE_TIME, true);
+
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_date_time_options, null);
+        RadioGroup radioGroup = dialogView.findViewById(R.id.radioGroupDateTimeMode);
+        RadioButton radioAutomatic = dialogView.findViewById(R.id.radioAutomatic);
+        RadioButton radioNone = dialogView.findViewById(R.id.radioNone);
+        RadioButton radioManual = dialogView.findViewById(R.id.radioManual);
+        CheckBox checkboxIncludeDate = dialogView.findViewById(R.id.checkboxIncludeDate);
+        CheckBox checkboxIncludeTime = dialogView.findViewById(R.id.checkboxIncludeTime);
+
+        boolean wasManual = MODE_MANUAL.equals(savedMode);
+
+        // Saved include flags only mean something in Manual mode; otherwise start with both ticked
+        checkboxIncludeDate.setChecked(!wasManual || includeDate);
+        checkboxIncludeTime.setChecked(!wasManual || includeTime);
+
+        if (MODE_AUTO.equals(savedMode)) radioAutomatic.setChecked(true);
+        else if (MODE_NONE.equals(savedMode)) radioNone.setChecked(true);
+        else radioManual.setChecked(true);
+
+        // Date/Time checkboxes are only usable under Manual
+        Runnable updateCheckboxState = () -> {
+            boolean manual = radioManual.isChecked();
+            checkboxIncludeDate.setEnabled(manual);
+            checkboxIncludeTime.setEnabled(manual);
+        };
+        updateCheckboxState.run();
+        radioGroup.setOnCheckedChangeListener((group, checkedId) -> updateCheckboxState.run());
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Date/Time Options")
+                .setView(dialogView)
+                .setPositiveButton("Save", null)   // overridden below so the dialog can stay open on invalid input
+                .setNegativeButton("Cancel", null)
+                .create();
+        dialog.show();
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String newMode;
+            boolean newIncludeDate;
+            boolean newIncludeTime;
+
+            if (radioAutomatic.isChecked()) {
+                newMode = MODE_AUTO;
+                newIncludeDate = true;
+                newIncludeTime = true;
+            } else if (radioNone.isChecked()) {
+                newMode = MODE_NONE;
+                newIncludeDate = false;
+                newIncludeTime = false;
+            } else {
+                newMode = MODE_MANUAL;
+                newIncludeDate = checkboxIncludeDate.isChecked();
+                newIncludeTime = checkboxIncludeTime.isChecked();
+
+                if (!newIncludeDate && !newIncludeTime) {
+                    Toast.makeText(this, "Select Date, Time or both", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+
+            // Entering Manual from Auto/None: start with empty fields instead of the last auto value
+            if (MODE_MANUAL.equals(newMode) && !wasManual) {
+                editTexts.get(0).setText("");
+                editTexts.get(1).setText("");
+            }
+
+            prefs.edit()
+                    .putString(KEY_DATE_TIME_MODE, newMode)
+                    .putBoolean(KEY_INCLUDE_DATE, newIncludeDate)
+                    .putBoolean(KEY_INCLUDE_TIME, newIncludeTime)
+                    .apply();
+
+            applyDateTimeMode(newMode);
+            applyDateTimeVisibility();
+
+            Toast.makeText(this, "Date/Time preferences saved", Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+        });
+    }
+
     // === Wi-Fi settings dialog ===
     private void showSettingsDialog() {
         EditText ssid = new EditText(this), pass = new EditText(this);
@@ -366,15 +622,19 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    // === Send data to ESP32 (top=date, time=time, v1..vN for the rest) ===
+    // === Send data to ESP32 (top=date, time=time, v1 to vN for the rest) ===
     private void sendData() {
         List<String> dataList = new ArrayList<>();
+
+        SharedPreferences dtPrefs = getSharedPreferences(DATE_TIME_PREFS, MODE_PRIVATE);
+        boolean includeDate = dtPrefs.getBoolean(KEY_INCLUDE_DATE, true);
+        boolean includeTime = dtPrefs.getBoolean(KEY_INCLUDE_TIME, true);
 
         String date = editTexts.get(0).getText().toString().trim();
         String time = editTexts.get(1).getText().toString().trim();
 
-        if (!date.isEmpty()) dataList.add("top=" + date);
-        if (!time.isEmpty()) dataList.add("time=" + time);
+        if (includeDate && !date.isEmpty()) dataList.add("date=" + date);
+        if (includeTime && !time.isEmpty()) dataList.add("time=" + time);
 
         for (int i = 2; i < editTexts.size(); i++) {
             String v = editTexts.get(i).getText().toString().trim();
@@ -467,6 +727,20 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < editTexts.size(); i++) {
             editTexts.get(i).setText(prefs.getString("v" + (i + 1), ""));
         }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopAutoDateTimeUpdater();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String mode = getSharedPreferences(DATE_TIME_PREFS, MODE_PRIVATE)
+                .getString(KEY_DATE_TIME_MODE, MODE_AUTO);
+        if (MODE_AUTO.equals(mode)) startAutoDateTimeUpdater();
     }
 
     @Override
